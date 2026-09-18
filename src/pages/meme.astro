@@ -1,0 +1,63 @@
+---
+---
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>loading…</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { height: 100%; overflow: hidden; background: #000; font-family: 'IBM Plex Mono', monospace; }
+      #tap {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #tap p { color: #a1a1aa; font-size: 0.875rem; }
+      #tap p:last-child { color: #52525b; font-size: 0.75rem; }
+      #tap.done p { color: #d4d4d8; font-size: 3rem; }
+    </style>
+  </head>
+  <body>
+    <div id="tap">
+      <p>tap anywhere to continue</p>
+      <p>content loaded</p>
+    </div>
+    <audio id="sound" src="/s1.mp3" preload="auto"></audio>
+
+    <script>
+      const audio = document.getElementById('sound') as HTMLAudioElement;
+      const tap = document.getElementById('tap') as HTMLDivElement;
+
+      const fire = () => {
+        audio.currentTime = 0;
+        audio.play().then(() => {
+          tap.classList.add('done');
+          tap.innerHTML = '<p>FAAAH</p>';
+        }).catch(() => {});
+      };
+
+      // Browsers usually block this, but it works if they have visited the site before.
+      audio.play().then(() => {
+        tap.classList.add('done');
+        tap.innerHTML = '<p>FAAAH</p>';
+      }).catch(() => {});
+
+      ['pointerdown', 'keydown'].forEach((evt) => window.addEventListener(evt, fire));
+    </script>
+  </body>
+</html>
