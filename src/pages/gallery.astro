@@ -1,22 +1,20 @@
 ---
-import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import gallery from '../data/gallery.json';
+import { type Photo, photoUrl, srcset } from '../lib/photos';
 
-const imageFiles = import.meta.glob<{ default: ImageMetadata }>(
-  '../assets/gallery/*.{jpg,jpeg,png,webp,avif}',
-  { eager: true }
-);
+const photos: Photo[] = gallery;
 
 const fixedTags = ['nature', 'urban', 'abstract', 'mountains', 'misc'] as const;
 
-const images = Object.entries(imageFiles).map(([path, mod]) => {
-  const filename = path.split('/').pop()!;
-  const parts = filename.replace(/\.[^.]+$/, '').split('-');
-  const tags = parts.filter((p) => (fixedTags as readonly string[]).includes(p));
-  return { src: mod.default, tags: tags.length > 0 ? tags : ['misc'] };
-});
+const images = photos.map((photo) => ({
+  ...photo,
+  tags: [...(photo.tags.length > 0 ? photo.tags : ['misc']), ...(photo.place ? [photo.place] : [])],
+  caption: [photo.title, photo.place, photo.date].filter(Boolean).join(' · '),
+}));
 
-const allTags = [...fixedTags];
+const places = [...new Set(photos.map((photo) => photo.place).filter(Boolean))].sort();
+const allTags = [...fixedTags, ...places];
 ---
 
 <Layout>
@@ -44,7 +42,19 @@ const allTags = [...fixedTags];
             <div class="masonry-item" data-tags={img.tags.join(',')}>
               <div class="img-wrapper">
                 <div class="img-skeleton"></div>
-                <Image src={img.src} alt="" loading="lazy" class="gallery-img" />
+                <img
+                  src={photoUrl(img.slug, 640)}
+                  srcset={srcset(img.slug)}
+                  sizes="(min-width: 72rem) 18rem, (min-width: 769px) 23vw, (min-width: 481px) 45vw, 90vw"
+                  width={img.width}
+                  height={img.height}
+                  alt={img.title}
+                  loading="lazy"
+                  decoding="async"
+                  class="gallery-img"
+                  data-full={photoUrl(img.slug, 2560)}
+                  data-caption={img.caption}
+                />
               </div>
             </div>
           ))}
@@ -57,7 +67,10 @@ const allTags = [...fixedTags];
   <div class="lightbox" id="lightbox">
     <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
     <button class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous">&lsaquo;</button>
-    <img class="lightbox-img" id="lightbox-img" alt="" />
+    <figure class="lightbox-figure">
+      <img class="lightbox-img" id="lightbox-img" alt="" />
+      <figcaption class="lightbox-caption" id="lightbox-caption"></figcaption>
+    </figure>
     <button class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next">&rsaquo;</button>
   </div>
 </Layout>
@@ -218,9 +231,22 @@ const allTags = [...fixedTags];
     display: flex;
   }
 
+  .lightbox-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .lightbox-caption {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
   .lightbox-img {
     max-width: 90vw;
-    max-height: 90vh;
+    max-height: 85vh;
     object-fit: contain;
     border-radius: 4px;
   }
@@ -331,6 +357,7 @@ const allTags = [...fixedTags];
   // Lightbox
   const lightbox = document.getElementById('lightbox')!;
   const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement;
+  const lightboxCaption = document.getElementById('lightbox-caption')!;
   const lightboxClose = document.getElementById('lightbox-close')!;
   const lightboxPrev = document.getElementById('lightbox-prev')!;
   const lightboxNext = document.getElementById('lightbox-next')!;
@@ -345,7 +372,13 @@ const allTags = [...fixedTags];
     const visible = getVisibleItems();
     currentIndex = (index + visible.length) % visible.length;
     const img = visible[currentIndex]?.querySelector('img');
-    if (img) lightboxImg.src = img.src;
+    if (img) open(img);
+  }
+
+  function open(img: HTMLImageElement) {
+    lightboxImg.src = img.dataset.full ?? img.src;
+    lightboxImg.alt = img.alt;
+    lightboxCaption.textContent = img.dataset.caption ?? '';
   }
 
   items.forEach((item) => {
@@ -354,7 +387,7 @@ const allTags = [...fixedTags];
       currentIndex = visible.indexOf(item);
       const img = item.querySelector('img');
       if (!img) return;
-      lightboxImg.src = img.src;
+      open(img);
       lightbox.classList.add('active');
       document.body.style.overflow = 'hidden';
     });
