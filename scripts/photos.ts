@@ -18,34 +18,40 @@ const commands: Record<string, () => Promise<unknown>> = {
 	/** Uploads a photo at every gallery width and puts it first in the manifest, keeping the details it already has. */
 	add: async () => {
 		const [file, slug] = args;
-		const { width = 0, height = 0 } = await sharp(file).rotate().metadata();
-		for (const size of WIDTHS) {
-			const webp = await sharp(file)
+		let size = { width: 0, height: 0 };
+		for (const width of WIDTHS) {
+			const { data, info } = await sharp(file)
 				.rotate()
-				.resize({ width: size, withoutEnlargement: true })
+				.resize({ width, withoutEnlargement: true })
 				.webp({ quality: 82 })
-				.toBuffer();
-			await r2.write(`gallery/${slug}-${size}.webp`, webp, {
+				.toBuffer({ resolveWithObject: true });
+			await r2.write(`gallery/${slug}-${width}.webp`, data, {
 				type: "image/webp",
 			});
+			size = { width: info.width, height: info.height };
 		}
+		const tiny = await sharp(file)
+			.rotate()
+			.resize(16, 16, { fit: "inside" })
+			.webp({ quality: 40 })
+			.toBuffer();
+		const blur = `data:image/webp;base64,${tiny.toString("base64")}`;
 		const known = photos.find((photo) => photo.slug === slug);
 		const photo = {
 			slug,
 			title: "",
 			place: "",
-			trip: "",
 			date: "",
 			tags: [],
 			...known,
-			width,
-			height,
+			...size,
+			blur,
 		};
 		writeFileSync(
 			MANIFEST,
 			`${JSON.stringify([photo, ...photos.filter((p) => p !== known)], null, "\t")}\n`,
 		);
-		console.log(`gallery/${slug} ${width}x${height}`);
+		console.log(`gallery/${slug} ${size.width}x${size.height}`);
 	},
 	/** Deletes a photo's files from R2 and takes it out of the manifest. */
 	remove: async () => {

@@ -2,11 +2,11 @@ export interface Photo {
 	slug: string;
 	title: string;
 	place: string;
-	trip: string;
 	date: string;
 	tags: string[];
 	width: number;
 	height: number;
+	blur: string;
 }
 
 export const PHOTOS_URL = "https://photos.imrohitsaini.com";

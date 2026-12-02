@@ -11,12 +11,12 @@ Put the photos I edited with the `edit-photo` skill on the gallery page. The edi
 1. Run `bun scripts/photo-edits.ts list`. Its `toPublish` lists the edited photos not on the site yet, each with its `edited` R2 key and look. If it is empty, say so and stop.
 2. For each photo, one at a time:
    - Download it with `bun scripts/photo-edits.ts download EDITED_KEY ~/.cache/edit-photo/publish` and Read it, so you know what you are asking about.
-   - Ask me for the **title**, the **place**, the **trip** and the **date** (month and year is enough). I give these. Never invent them. Also suggest 1-2 tags from the fixed set `nature`, `urban`, `abstract`, `mountains`, `misc` and let me confirm.
-   - Upload it to the gallery: `bun scripts/photos.ts add IN.jpg SLUG`, run from this repo. SLUG is the title in kebab-case, with `-2` if it is taken. It makes webp copies 640, 1280 and 2560 px wide in the public `portfolio` R2 bucket and puts the photo first in `src/data/gallery.json` with its size.
-   - Fill in its entry in `src/data/gallery.json`: `title`, `place`, `trip` (like `amsterdam nov 2026`), `date` (like `november 2026`) and `tags` from the fixed set. Everything lowercase.
+   - Ask me for the **title**, the **place** and the **date** (month and year is enough). I give these. Never invent them. Also suggest 1-2 tags, reusing the tags already in `gallery.json` where they fit, and let me confirm.
+   - Upload it to the gallery: `bun scripts/photos.ts add IN.jpg SLUG`, run from this repo. SLUG is the title in kebab-case, with `-2` if it is taken. It makes webp copies 640, 1280 and 2560 px wide in the public `portfolio` R2 bucket and puts the photo first in `src/data/gallery.json` with its size and a tiny blurred preview.
+   - Fill in its entry in `src/data/gallery.json`: `title`, `place`, `date` (like `november 2026`) and at most 2 `tags`. Everything lowercase.
    - Mark it on the edit list: `bun scripts/photo-edits.ts published ORIGINAL_KEY SLUG`.
 3. Run `bun run build` and check it passes.
-4. Show a summary: slug, title, place, trip, date.
+4. Show a summary: slug, title, place, date, tags.
 5. Ask whether to commit and push. Do neither without my yes.
 
 ## Rules

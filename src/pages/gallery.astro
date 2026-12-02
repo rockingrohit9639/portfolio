@@ -2,86 +2,73 @@
 import Layout from '../layouts/Layout.astro';
 import gallery from '../data/gallery.json';
 import { type Photo, photoUrl, srcset } from '../lib/photos';
+import 'photoswipe/style.css';
 
 const photos: Photo[] = gallery;
 
-const images = photos.map((photo) => ({
-  ...photo,
-  caption: [photo.title, photo.place, photo.date].filter(Boolean).join(' · '),
-}));
-
-const places = [...new Set(photos.map((photo) => photo.place).filter(Boolean))].sort();
-const tagCounts = Object.groupBy(photos.flatMap((photo) => photo.tags), (tag) => tag);
-const uses = (tag: string) => tagCounts[tag]?.length ?? 0;
-const tagsByUse = Object.keys(tagCounts).sort((a, b) => uses(b) - uses(a) || a.localeCompare(b));
-const mainTags = tagsByUse.filter((tag) => uses(tag) >= 2);
-const moreTags = tagsByUse.filter((tag) => uses(tag) < 2);
+const count = (values: string[]) => Object.entries(Object.groupBy(values, (value) => value)).map(([value, list]) => ({ value, uses: list?.length ?? 0 }));
+const tags = count(photos.flatMap((photo) => photo.tags)).sort((a, b) => b.uses - a.uses || a.value.localeCompare(b.value));
+const places = count(photos.map((photo) => photo.place).filter(Boolean)).sort((a, b) => a.value.localeCompare(b.value));
+const mainTags = tags.filter((tag) => tag.uses >= 2);
+const moreTags = tags.filter((tag) => tag.uses < 2);
 ---
 
 <Layout>
   <main class="gallery-main">
-
     <div class="gallery-header">
       <h1>gallery.</h1>
       <p class="subtitle">things i've seen and liked.</p>
     </div>
 
-    {images.length === 0 ? (
+    {photos.length === 0 ? (
       <p class="empty">nothing here yet.</p>
     ) : (
-      <>
-        <div class="filter-bar">
-          {mainTags.map((tag) => (
-            <button class="filter-btn" data-kind="tag" data-value={tag}>{tag}</button>
-          ))}
-          {moreTags.map((tag) => (
-            <button class="filter-btn" data-kind="tag" data-value={tag} data-more hidden>{tag}</button>
-          ))}
-          {moreTags.length > 0 && <button class="more-btn" id="more-tags">+ more</button>}
-        </div>
-        {places.length >= 2 && (
-          <div class="filter-bar place-bar">
-            {places.map((place) => (
-              <button class="filter-btn" data-kind="place" data-value={place}>{place}</button>
-            ))}
-          </div>
-        )}
-
-        <div class="masonry">
-          {images.map((img) => (
-            <div class="masonry-item" data-tags={img.tags.join(',')} data-place={img.place}>
-              <div class="img-wrapper">
-                <div class="img-skeleton"></div>
-                <img
-                  src={photoUrl(img.slug, 640)}
-                  srcset={srcset(img.slug)}
-                  sizes="(min-width: 72rem) 18rem, (min-width: 769px) 23vw, (min-width: 481px) 45vw, 90vw"
-                  width={img.width}
-                  height={img.height}
-                  alt={img.title}
-                  loading="lazy"
-                  decoding="async"
-                  class="gallery-img"
-                  data-full={photoUrl(img.slug, 2560)}
-                  data-caption={img.caption}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      </>
+      <nav class="filters" aria-label="filter photos">
+        {mainTags.map((tag) => (
+          <button class="f" data-kind="tag" data-value={tag.value}>{tag.value}<sup>{tag.uses}</sup></button>
+        ))}
+        {moreTags.map((tag) => (
+          <button class="f" data-kind="tag" data-value={tag.value} data-more hidden>{tag.value}<sup>{tag.uses}</sup></button>
+        ))}
+        {moreTags.length > 0 && <button class="f more" id="more-tags">more…</button>}
+        {places.length >= 2 && <span class="sep">/</span>}
+        {places.length >= 2 && places.map((place) => (
+          <button class="f" data-kind="place" data-value={place.value}>{place.value}<sup>{place.uses}</sup></button>
+        ))}
+        <button class="clear" id="clear-filters" hidden>× clear</button>
+      </nav>
     )}
-
   </main>
 
-  <div class="lightbox" id="lightbox">
-    <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
-    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous">&lsaquo;</button>
-    <figure class="lightbox-figure">
-      <img class="lightbox-img" id="lightbox-img" alt="" />
-      <figcaption class="lightbox-caption" id="lightbox-caption"></figcaption>
-    </figure>
-    <button class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next">&rsaquo;</button>
+  <div class="grid" id="gallery">
+    {photos.map((photo) => {
+      const ratio = photo.width / photo.height;
+      return (
+        <a
+          class="tile"
+          href={photoUrl(photo.slug, 2560)}
+          data-pswp-width={photo.width}
+          data-pswp-height={photo.height}
+          data-caption={[photo.title, photo.place, photo.date].filter(Boolean).join(' · ')}
+          data-tags={photo.tags.join(',')}
+          data-place={photo.place}
+          style={`flex-grow:${ratio * 100};flex-basis:calc(var(--row) * ${ratio});background-image:url(${photo.blur})`}
+        >
+          <i style={`padding-bottom:${100 / ratio}%`}></i>
+          <img
+            src={photoUrl(photo.slug, 640)}
+            srcset={srcset(photo.slug)}
+            sizes="(max-width: 700px) 50vw, 25vw"
+            width={photo.width}
+            height={photo.height}
+            alt={photo.title}
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="cap">{photo.title}{photo.place && <span> · {photo.place}</span>}{photo.date && <span> · {photo.date}</span>}</span>
+        </a>
+      );
+    })}
   </div>
 </Layout>
 
@@ -89,13 +76,12 @@ const moreTags = tagsByUse.filter((tag) => uses(tag) < 2);
   .gallery-main {
     max-width: 48rem;
     margin: 0 auto;
-    padding: 6rem 1.5rem 6rem;
+    padding: 6rem 1.5rem 0;
   }
 
   .gallery-header {
     margin-bottom: 2.5rem;
   }
-
 
   .gallery-header h1 {
     font-size: 1.5rem;
@@ -115,329 +101,218 @@ const moreTags = tagsByUse.filter((tag) => uses(tag) < 2);
     padding-top: 2rem;
   }
 
-  /* Filters */
-  .filter-bar {
+  .filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 2rem;
+    align-items: baseline;
+    gap: 0.4rem 1.1rem;
+    padding: 1.25rem 0 1.5rem;
     border-top: 1px solid var(--border);
-    padding-top: 1.5rem;
+    font-size: 0.8rem;
   }
 
-  .filter-btn {
+  .f,
+  .clear {
     font-family: inherit;
-    font-size: 0.75rem;
-    padding: 0.375rem 0.875rem;
-    border: 1px solid var(--border);
+    font-size: inherit;
     color: var(--muted);
-    background: transparent;
-    cursor: pointer;
-    transition: border-color 0.15s, color 0.15s;
-  }
-
-  .filter-btn:hover {
-    border-color: var(--foreground);
-    color: var(--foreground);
-  }
-
-  .filter-btn[data-active] {
-    border-color: var(--foreground);
-    color: var(--foreground);
-  }
-
-  .more-btn {
-    font-family: inherit;
-    font-size: 0.75rem;
-    padding: 0.375rem 0.5rem;
+    background: none;
     border: none;
-    color: var(--muted);
-    background: transparent;
+    padding: 0;
     cursor: pointer;
+    transition: color 0.15s;
   }
 
-  .more-btn:hover {
+  .f sup {
+    font-size: 0.6rem;
+    margin-left: 1px;
+    opacity: 0.6;
+  }
+
+  .f:hover {
     color: var(--foreground);
   }
 
-  .place-bar {
-    border-top: none;
-    padding-top: 0;
-    margin-top: -1.25rem;
+  .f[data-on] {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 6px;
   }
 
-  .place-bar .filter-btn {
-    border-style: dashed;
+  .f[hidden],
+  .clear[hidden] {
+    display: none;
   }
 
-  /* Masonry */
-  .masonry {
-    columns: 4;
-    column-gap: 0.5rem;
-    width: 90vw;
-    max-width: 72rem;
-    margin-left: calc(50% - 45vw);
+  .sep {
+    color: var(--muted);
+    opacity: 0.4;
   }
 
-  @media (min-width: 72rem) {
-    .masonry {
-      margin-left: calc(50% - 36rem);
-    }
+  .clear {
+    font-size: 0.75rem;
   }
 
-  .masonry-item {
-    break-inside: avoid;
-    margin-bottom: 0.5rem;
-    overflow: hidden;
-    border-radius: 4px;
+  .grid {
+    --row: 200px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 90rem;
+    margin: 0 auto;
+    padding: 0.5rem 1.5rem 6rem;
   }
 
-  .img-wrapper {
-    position: relative;
-    width: 100%;
-  }
-
-  .img-skeleton {
-    position: absolute;
-    inset: 0;
-    min-height: 8rem;
-    background: var(--border);
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  .img-skeleton::after {
+  .grid::after {
     content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      oklch(100% 0 0 / 0.04) 50%,
-      transparent 100%
-    );
-    animation: shimmer 1.5s infinite;
+    flex-grow: 999999;
   }
 
-  @keyframes shimmer {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
-  }
-
-  .masonry-item img {
-    width: 100%;
-    height: auto;
+  .tile {
+    position: relative;
     display: block;
-    filter: grayscale(20%);
-    opacity: 0;
-    transition: filter 0.2s, opacity 0.4s ease;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    cursor: zoom-in;
   }
 
-  .masonry-item img.loaded {
-    opacity: 1;
-  }
-
-  .masonry-item:hover img {
-    filter: grayscale(0%);
-  }
-
-  .masonry-item {
-    cursor: pointer;
-  }
-
-  .masonry-item.hidden {
+  .tile[hidden] {
     display: none;
   }
 
-  /* Lightbox */
-  .lightbox {
-    display: none;
-    position: fixed;
+  .tile i {
+    display: block;
+  }
+
+  .tile img {
+    position: absolute;
     inset: 0;
-    z-index: 100;
-    background: oklch(0% 0 0 / 0.95);
-    align-items: center;
-    justify-content: center;
-    padding: 2rem;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.5s, filter 0.25s;
   }
 
-  .lightbox.active {
-    display: flex;
+  .tile img.loaded {
+    opacity: 1;
   }
 
-  .lightbox-figure {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 0;
+  .tile:hover img {
+    filter: brightness(1.06);
   }
 
-  .lightbox-caption {
+  .cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 2rem 0.75rem 0.6rem;
+    font-size: 0.7rem;
+    color: #fff;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+
+  .cap span {
+    opacity: 0.7;
+  }
+
+  .tile:hover .cap {
+    opacity: 1;
+  }
+
+  @media (max-width: 700px) {
+    .grid {
+      --row: 140px;
+    }
+  }
+
+  :global(.pswp-caption) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1rem;
+    text-align: center;
+    font-family: var(--font-mono);
     font-size: 0.75rem;
-    color: var(--muted);
-  }
-
-  .lightbox-img {
-    max-width: 90vw;
-    max-height: 85vh;
-    object-fit: contain;
-    border-radius: 4px;
-  }
-
-  .lightbox-close {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
-    font-size: 2rem;
-    color: var(--foreground);
-    background: none;
-    border: none;
-    cursor: pointer;
-    opacity: 0.7;
-    transition: opacity 0.15s;
-    line-height: 1;
-  }
-
-  .lightbox-close:hover {
-    opacity: 1;
-  }
-
-  .lightbox-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 3rem;
-    color: var(--foreground);
-    background: none;
-    border: none;
-    cursor: pointer;
-    opacity: 0.7;
-    transition: opacity 0.15s;
-    line-height: 1;
-    padding: 1rem;
-  }
-
-  .lightbox-nav:hover {
-    opacity: 1;
-  }
-
-  .lightbox-prev {
-    left: 1rem;
-  }
-
-  .lightbox-next {
-    right: 1rem;
-  }
-
-  @media (max-width: 768px) {
-    .masonry {
-      columns: 2;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .masonry {
-      columns: 1;
-    }
+    color: #ddd;
   }
 </style>
 
 <script>
-  document.querySelectorAll<HTMLImageElement>('.gallery-img').forEach((img) => {
-    function reveal() {
-      img.classList.add('loaded');
-      const skeleton = img.parentElement?.querySelector('.img-skeleton');
-      if (skeleton) (skeleton as HTMLElement).style.display = 'none';
-    }
-    if (img.complete && img.naturalHeight > 0) {
-      reveal();
-    } else {
-      img.addEventListener('load', reveal, { once: true });
-    }
-  });
+  import PhotoSwipeLightbox from 'photoswipe/lightbox';
 
-  const btns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
-  const items = document.querySelectorAll<HTMLElement>('.masonry-item');
-
+  const grid = document.getElementById('gallery')!;
+  const tiles = [...grid.querySelectorAll<HTMLAnchorElement>('.tile')];
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('.f[data-kind]')];
+  const moreButton = document.getElementById('more-tags');
+  const clearButton = document.getElementById('clear-filters')!;
   const active: Record<string, string | null> = { tag: null, place: null };
-  const moreBtn = document.getElementById('more-tags');
 
-  btns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const kind = btn.dataset.kind!;
-      active[kind] = active[kind] === btn.dataset.value ? null : btn.dataset.value!;
-      btns.forEach((b) => b.toggleAttribute('data-active', active[b.dataset.kind!] === b.dataset.value));
-      items.forEach((item) => {
-        const tagMatch = !active.tag || (item.dataset.tags?.split(',') ?? []).includes(active.tag);
-        const placeMatch = !active.place || item.dataset.place === active.place;
-        item.classList.toggle('hidden', !(tagMatch && placeMatch));
-      });
+  tiles.forEach((tile) => {
+    const img = tile.querySelector('img')!;
+    if (img.complete && img.naturalWidth > 0) {
+      img.classList.add('loaded');
+    } else {
+      img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+    }
+  });
+
+  function applyFilters() {
+    filters.forEach((button) => button.toggleAttribute('data-on', active[button.dataset.kind!] === button.dataset.value));
+    clearButton.hidden = !active.tag && !active.place;
+    tiles.forEach((tile) => {
+      const tagMatch = !active.tag || tile.dataset.tags!.split(',').includes(active.tag);
+      const placeMatch = !active.place || tile.dataset.place === active.place;
+      tile.hidden = !(tagMatch && placeMatch);
+    });
+  }
+
+  filters.forEach((button) => {
+    button.addEventListener('click', () => {
+      const kind = button.dataset.kind!;
+      active[kind] = active[kind] === button.dataset.value ? null : button.dataset.value!;
+      applyFilters();
     });
   });
 
-  moreBtn?.addEventListener('click', () => {
-    const opening = moreBtn.textContent === '+ more';
-    document.querySelectorAll<HTMLButtonElement>('[data-more]').forEach((b) => {
-      b.hidden = !opening && b.dataset.value !== active.tag;
-    });
-    moreBtn.textContent = opening ? '− less' : '+ more';
+  clearButton.addEventListener('click', () => {
+    active.tag = null;
+    active.place = null;
+    applyFilters();
   });
 
-  // Lightbox
-  const lightbox = document.getElementById('lightbox')!;
-  const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement;
-  const lightboxCaption = document.getElementById('lightbox-caption')!;
-  const lightboxClose = document.getElementById('lightbox-close')!;
-  const lightboxPrev = document.getElementById('lightbox-prev')!;
-  const lightboxNext = document.getElementById('lightbox-next')!;
+  moreButton?.addEventListener('click', () => {
+    const opening = moreButton.textContent === 'more…';
+    document.querySelectorAll<HTMLButtonElement>('.f[data-more]').forEach((button) => {
+      button.hidden = !opening && button.dataset.value !== active.tag;
+    });
+    moreButton.textContent = opening ? 'less' : 'more…';
+  });
 
-  let currentIndex = 0;
-
-  function getVisibleItems() {
-    return Array.from(items).filter((item) => !item.classList.contains('hidden'));
-  }
-
-  function showImage(index: number) {
-    const visible = getVisibleItems();
-    currentIndex = (index + visible.length) % visible.length;
-    const img = visible[currentIndex]?.querySelector('img');
-    if (img) open(img);
-  }
-
-  function open(img: HTMLImageElement) {
-    lightboxImg.src = img.dataset.full ?? img.src;
-    lightboxImg.alt = img.alt;
-    lightboxCaption.textContent = img.dataset.caption ?? '';
-  }
-
-  items.forEach((item) => {
-    item.addEventListener('click', () => {
-      const visible = getVisibleItems();
-      currentIndex = visible.indexOf(item);
-      const img = item.querySelector('img');
-      if (!img) return;
-      open(img);
-      lightbox.classList.add('active');
-      document.body.style.overflow = 'hidden';
+  const lightbox = new PhotoSwipeLightbox({
+    gallery: '#gallery',
+    children: '.tile:not([hidden])',
+    pswpModule: () => import('photoswipe'),
+    bgOpacity: 0.95,
+  });
+  lightbox.on('uiRegister', () => {
+    lightbox.pswp!.ui!.registerElement({
+      name: 'caption',
+      order: 9,
+      isButton: false,
+      appendTo: 'root',
+      className: 'pswp-caption',
+      onInit: (el, pswp) => {
+        pswp.on('change', () => {
+          el.textContent = (pswp.currSlide?.data.element as HTMLElement | undefined)?.dataset.caption ?? '';
+        });
+      },
     });
   });
-
-  function closeLightbox() {
-    lightbox.classList.remove('active');
-    document.body.style.overflow = '';
-  }
-
-  lightboxClose.addEventListener('click', closeLightbox);
-  lightboxPrev.addEventListener('click', () => showImage(currentIndex - 1));
-  lightboxNext.addEventListener('click', () => showImage(currentIndex + 1));
-  lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) closeLightbox();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (!lightbox.classList.contains('active')) return;
-    if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowLeft') showImage(currentIndex - 1);
-    if (e.key === 'ArrowRight') showImage(currentIndex + 1);
-  });
+  lightbox.init();
 </script>
