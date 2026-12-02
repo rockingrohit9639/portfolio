@@ -41,7 +41,6 @@ const commands: Record<string, () => Promise<unknown>> = {
 			slug,
 			title: "",
 			place: "",
-			date: "",
 			tags: [],
 			...known,
 			...size,

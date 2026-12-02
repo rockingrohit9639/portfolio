@@ -1,9 +1,148 @@
 [
 	{
+		"slug": "the-dancing-houses",
+		"title": "the dancing houses",
+		"place": "amsterdam",
+		"tags": [
+			"canal",
+			"architecture"
+		],
+		"width": 2560,
+		"height": 1707,
+		"blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoQAAsAA4BaJQBOgBei77I6IAAA4nzlBHM28qMQXcQjX+bNiBQ1NnstkRy/BGiGgfczETIFFAbRW/dROVRnrHEAAAA="
+	},
+	{
+		"slug": "glass-and-brick",
+		"title": "glass and brick",
+		"place": "amsterdam",
+		"tags": [
+			"architecture",
+			"abstract"
+		],
+		"width": 2560,
+		"height": 1707,
+		"blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoQAAsAA4BaJbACdAD0uOEUEeAA/vbx5KB+jYkSPUc5goAPJ54BhDdzfJjutuCrlJ3A/hGDc9Ib7V9iwAA="
+	},
+	{
+		"slug": "king-of-the-houseboat",
+		"title": "king of the houseboat",
+		"place": "amsterdam",
+		"tags": [
+			"street"
+		],
+		"width": 2560,
+		"height": 3840,
+		"blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwAgCdASoLABAAA4BaJZACdAD0ZF1u0bdNgAD+71T20Ofbs/1G7j7mMmYFNhscfzuPfjn8N9vPst3RwijJ5trVu5TYSKpXMCaeKmD67IgMAu9JgesBoKj7cNaDIt8QuAA="
+	},
+	{
+		"slug": "boat-under-golden-trees",
+		"title": "boat under golden trees",
+		"place": "amsterdam",
+		"tags": [
+			"canal",
+			"autumn"
+		],
+		"width": 2560,
+		"height": 3840,
+		"blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABQAgCdASoLABAAA4BaJYgCdAELZWX+IMQ/iAAA/uaFDnNNyhwSSvlEduzoGRnNdGK2jwj8Pb2MDK5OUvyasIgA"
+	},
+	{
+		"slug": "the-city-upside-down",
+		"title": "the city upside down",
+		"place": "amsterdam",
+		"tags": [
+			"canal",
+			"architecture"
+		],
+		"width": 2560,
+		"height": 3840,
+		"blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAwAgCdASoLABAAA4BaJaACdH8AE6GZDDtUsAD+h1RwJChkNoFU46ApK+cFZwOhEQfjnO17sOPPWDLvRz2nwRUqYyucASvWXOrIGoAA"
+	},
+	{
+		"slug": "parked-bikes",
+		"title": "parked bikes",
+		"place": "amsterdam",
+		"tags": [
+			"street"
+		],
+		"width": 2560,
+		"height": 3840,
+		"blur": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAQCdASoLABAAA4BaJaQAAu193H2dfgAA/vaNh/FEoPuSKAdluh2jb0Q1vJG8AAA="
+	},
+	{
+		"slug": "bridge-over-the-canal",
+		"title": "bridge over the canal",
+		"place": "amsterdam",
+		"tags": [
+			"canal",
+			"autumn"
+		],
+		"width": 2560,
+		"height": 1707,
+		"blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAwAgCdASoQAAsAA4BaJZACdAD2P6Gxu4KtAAD+2nyGDMjDwf6bqNRZRu79uwWURQ1E7HEOl/DiO+jh59Xu1RQAAAA="
+	},
+	{
+		"slug": "cafe-under-the-vines",
+		"title": "caf\u00e9 under the vines",
+		"place": "amsterdam",
+		"tags": [
+			"street",
+			"autumn"
+		],
+		"width": 2560,
+		"height": 3840,
+		"blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoLABAAA4BaJbACdADdrjWUW3AAAP7BZzGvk3Sxqr40RcsgJHw1Jo640gBtkNJgtm3i+LBuAVyXBGEOvYDLjm6Q7d80ML90ejIDMAAA"
+	},
+	{
+		"slug": "quiet-canal-in-autumn",
+		"title": "quiet canal in autumn",
+		"place": "amsterdam",
+		"tags": [
+			"canal",
+			"autumn"
+		],
+		"width": 2560,
+		"height": 1707,
+		"blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQAgCdASoQAAsAA4BaJZQCdAD1keVOFshIAP6JFmaEupG3SWkFAms5qEDzbwNJjLaXgiKYUnboqnyHJ6Qvo3eUBy+6NPPQAAA="
+	},
+	{
+		"slug": "everyone-on-bikes",
+		"title": "everyone on bikes",
+		"place": "amsterdam",
+		"tags": [
+			"street"
+		],
+		"width": 2560,
+		"height": 3840,
+		"blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAwAgCdASoLABAAA4BaJYwCdAELY9FEKtC6AAD9w2IWo9bvCn0L7JO1OEFTW1X+r+tXIsoG1NfbUrP1PMxdCwEAej1uq+pUm37+ZugA"
+	},
+	{
+		"slug": "behind-the-glass",
+		"title": "behind the glass",
+		"place": "amsterdam",
+		"tags": [
+			"street"
+		],
+		"width": 2560,
+		"height": 3840,
+		"blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAwAgCdASoLABAAA4BaJYgCdAELYLWOv8RIAAD+rb18/zwEtewdX273fAL9gGpF6HmyBg9n0+vRhGNmUIuCVbUl/psZELTwmc8YBu/Yu4aAAA=="
+	},
+	{
+		"slug": "st-nicholas-church",
+		"title": "st. nicholas church",
+		"place": "amsterdam",
+		"tags": [
+			"architecture",
+			"canal"
+		],
+		"width": 2560,
+		"height": 1707,
+		"blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAwAgCdASoQAAsAA4BaJZwCw7ELjge8x1TLgAD+BLl5fc+1Bcl/AsKaz2NFGeMKzXBjUgwYCDUdSCwVhl0SkR3NcAAAAA=="
+	},
+	{
 		"slug": "urban-potsdam-dome",
 		"title": "potsdam dome",
 		"place": "",
-		"date": "",
 		"tags": [
 			"architecture"
 		],
@@ -15,7 +154,6 @@
 		"slug": "nature-yellow-flower",
 		"title": "yellow flower",
 		"place": "",
-		"date": "",
 		"tags": [
 			"flowers",
 			"macro"
@@ -28,7 +166,6 @@
 		"slug": "nature-treetops-sky",
 		"title": "treetops sky",
 		"place": "",
-		"date": "",
 		"tags": [
 			"forest"
 		],
@@ -40,7 +177,6 @@
 		"slug": "nature-purple-aster",
 		"title": "purple aster",
 		"place": "",
-		"date": "",
 		"tags": [
 			"flowers",
 			"macro"
@@ -53,7 +189,6 @@
 		"slug": "nature-forest-bridge",
 		"title": "forest bridge",
 		"place": "",
-		"date": "",
 		"tags": [
 			"forest"
 		],
@@ -65,7 +200,6 @@
 		"slug": "nature-dog-snow",
 		"title": "dog snow",
 		"place": "",
-		"date": "",
 		"tags": [
 			"animals",
 			"snow"
@@ -78,7 +212,6 @@
 		"slug": "nature-blue-flower",
 		"title": "blue flower",
 		"place": "",
-		"date": "",
 		"tags": [
 			"flowers",
 			"macro"
@@ -91,7 +224,6 @@
 		"slug": "nature-bark-macro",
 		"title": "bark macro",
 		"place": "",
-		"date": "",
 		"tags": [
 			"macro"
 		],
@@ -103,7 +235,6 @@
 		"slug": "nature-azalea-grass",
 		"title": "azalea grass",
 		"place": "",
-		"date": "",
 		"tags": [
 			"flowers"
 		],
@@ -115,7 +246,6 @@
 		"slug": "mountains-snowy-range",
 		"title": "snowy range",
 		"place": "",
-		"date": "",
 		"tags": [
 			"mountains",
 			"snow"
@@ -128,7 +258,6 @@
 		"slug": "mountains-pines",
 		"title": "pines",
 		"place": "",
-		"date": "",
 		"tags": [
 			"mountains",
 			"forest"
@@ -141,7 +270,6 @@
 		"slug": "mountains-peak-clouds",
 		"title": "peak clouds",
 		"place": "",
-		"date": "",
 		"tags": [
 			"mountains",
 			"snow"
@@ -154,7 +282,6 @@
 		"slug": "abstract-hanging-spheres",
 		"title": "hanging spheres",
 		"place": "",
-		"date": "",
 		"tags": [
 			"abstract"
 		],

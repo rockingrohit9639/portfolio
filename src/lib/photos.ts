@@ -2,7 +2,6 @@ export interface Photo {
 	slug: string;
 	title: string;
 	place: string;
-	date: string;
 	tags: string[];
 	width: number;
 	height: number;

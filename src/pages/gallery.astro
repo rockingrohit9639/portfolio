@@ -49,7 +49,7 @@ const moreTags = tags.filter((tag) => tag.uses < 2);
           href={photoUrl(photo.slug, 2560)}
           data-pswp-width={photo.width}
           data-pswp-height={photo.height}
-          data-caption={[photo.title, photo.place, photo.date].filter(Boolean).join(' · ')}
+          data-caption={[photo.title, photo.place].filter(Boolean).join(' · ')}
           data-tags={photo.tags.join(',')}
           data-place={photo.place}
           style={`flex-grow:${ratio * 100};flex-basis:calc(var(--row) * ${ratio});background-image:url(${photo.blur})`}
@@ -65,7 +65,7 @@ const moreTags = tags.filter((tag) => tag.uses < 2);
             loading="lazy"
             decoding="async"
           />
-          <span class="cap">{photo.title}{photo.place && <span> · {photo.place}</span>}{photo.date && <span> · {photo.date}</span>}</span>
+          <span class="cap">{photo.title}{photo.place && <span> · {photo.place}</span>}</span>
         </a>
       );
     })}
