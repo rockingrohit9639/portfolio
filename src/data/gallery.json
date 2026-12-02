@@ -6,7 +6,7 @@
 		"trip": "",
 		"date": "",
 		"tags": [
-			"urban"
+			"architecture"
 		],
 		"width": 3375,
 		"height": 6000
@@ -18,7 +18,8 @@
 		"trip": "",
 		"date": "",
 		"tags": [
-			"nature"
+			"flowers",
+			"macro"
 		],
 		"width": 6000,
 		"height": 4000
@@ -30,7 +31,7 @@
 		"trip": "",
 		"date": "",
 		"tags": [
-			"nature"
+			"forest"
 		],
 		"width": 6000,
 		"height": 4000
@@ -42,7 +43,8 @@
 		"trip": "",
 		"date": "",
 		"tags": [
-			"nature"
+			"flowers",
+			"macro"
 		],
 		"width": 6000,
 		"height": 4000
@@ -54,7 +56,7 @@
 		"trip": "",
 		"date": "",
 		"tags": [
-			"nature"
+			"forest"
 		],
 		"width": 4000,
 		"height": 6000
@@ -66,7 +68,8 @@
 		"trip": "",
 		"date": "",
 		"tags": [
-			"nature"
+			"animals",
+			"snow"
 		],
 		"width": 4000,
 		"height": 6000
@@ -78,7 +81,8 @@
 		"trip": "",
 		"date": "",
 		"tags": [
-			"nature"
+			"flowers",
+			"macro"
 		],
 		"width": 6000,
 		"height": 4000
@@ -90,7 +94,7 @@
 		"trip": "",
 		"date": "",
 		"tags": [
-			"nature"
+			"macro"
 		],
 		"width": 6000,
 		"height": 4000
@@ -102,7 +106,7 @@
 		"trip": "",
 		"date": "",
 		"tags": [
-			"nature"
+			"flowers"
 		],
 		"width": 6000,
 		"height": 4000
@@ -114,7 +118,8 @@
 		"trip": "",
 		"date": "",
 		"tags": [
-			"mountains"
+			"mountains",
+			"snow"
 		],
 		"width": 4000,
 		"height": 6000
@@ -126,7 +131,8 @@
 		"trip": "",
 		"date": "",
 		"tags": [
-			"mountains"
+			"mountains",
+			"forest"
 		],
 		"width": 6000,
 		"height": 4000
@@ -138,7 +144,8 @@
 		"trip": "",
 		"date": "",
 		"tags": [
-			"mountains"
+			"mountains",
+			"snow"
 		],
 		"width": 4000,
 		"height": 6000

@@ -5,16 +5,17 @@ import { type Photo, photoUrl, srcset } from '../lib/photos';
 
 const photos: Photo[] = gallery;
 
-const fixedTags = ['nature', 'urban', 'abstract', 'mountains', 'misc'] as const;
-
 const images = photos.map((photo) => ({
   ...photo,
-  tags: [...(photo.tags.length > 0 ? photo.tags : ['misc']), ...(photo.place ? [photo.place] : [])],
   caption: [photo.title, photo.place, photo.date].filter(Boolean).join(' · '),
 }));
 
 const places = [...new Set(photos.map((photo) => photo.place).filter(Boolean))].sort();
-const allTags = [...fixedTags, ...places];
+const tagCounts = Object.groupBy(photos.flatMap((photo) => photo.tags), (tag) => tag);
+const uses = (tag: string) => tagCounts[tag]?.length ?? 0;
+const tagsByUse = Object.keys(tagCounts).sort((a, b) => uses(b) - uses(a) || a.localeCompare(b));
+const mainTags = tagsByUse.filter((tag) => uses(tag) >= 2);
+const moreTags = tagsByUse.filter((tag) => uses(tag) < 2);
 ---
 
 <Layout>
@@ -30,16 +31,25 @@ const allTags = [...fixedTags, ...places];
     ) : (
       <>
         <div class="filter-bar">
-          {allTags.map((tag) => (
-            <button class="filter-btn" data-tag={tag} data-active={tag === 'nature' ? 'true' : undefined}>
-              {tag}
-            </button>
+          {mainTags.map((tag) => (
+            <button class="filter-btn" data-kind="tag" data-value={tag}>{tag}</button>
           ))}
+          {moreTags.map((tag) => (
+            <button class="filter-btn" data-kind="tag" data-value={tag} data-more hidden>{tag}</button>
+          ))}
+          {moreTags.length > 0 && <button class="more-btn" id="more-tags">+ more</button>}
         </div>
+        {places.length >= 2 && (
+          <div class="filter-bar place-bar">
+            {places.map((place) => (
+              <button class="filter-btn" data-kind="place" data-value={place}>{place}</button>
+            ))}
+          </div>
+        )}
 
         <div class="masonry">
           {images.map((img) => (
-            <div class="masonry-item" data-tags={img.tags.join(',')}>
+            <div class="masonry-item" data-tags={img.tags.join(',')} data-place={img.place}>
               <div class="img-wrapper">
                 <div class="img-skeleton"></div>
                 <img
@@ -131,9 +141,33 @@ const allTags = [...fixedTags, ...places];
     color: var(--foreground);
   }
 
-  .filter-btn[data-active="true"] {
+  .filter-btn[data-active] {
     border-color: var(--foreground);
     color: var(--foreground);
+  }
+
+  .more-btn {
+    font-family: inherit;
+    font-size: 0.75rem;
+    padding: 0.375rem 0.5rem;
+    border: none;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .more-btn:hover {
+    color: var(--foreground);
+  }
+
+  .place-bar {
+    border-top: none;
+    padding-top: 0;
+    margin-top: -1.25rem;
+  }
+
+  .place-bar .filter-btn {
+    border-style: dashed;
   }
 
   /* Masonry */
@@ -326,32 +360,28 @@ const allTags = [...fixedTags, ...places];
   const btns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
   const items = document.querySelectorAll<HTMLElement>('.masonry-item');
 
-  items.forEach((item) => {
-    const tags = item.dataset.tags?.split(',') ?? [];
-    if (!tags.includes('nature')) item.classList.add('hidden');
-  });
+  const active: Record<string, string | null> = { tag: null, place: null };
+  const moreBtn = document.getElementById('more-tags');
 
   btns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const wasActive = btn.getAttribute('data-active') === 'true';
-      btns.forEach((b) => b.removeAttribute('data-active'));
-
-      if (wasActive) {
-        items.forEach((item) => item.classList.remove('hidden'));
-        return;
-      }
-
-      btn.setAttribute('data-active', 'true');
-      const tag = btn.dataset.tag!;
+      const kind = btn.dataset.kind!;
+      active[kind] = active[kind] === btn.dataset.value ? null : btn.dataset.value!;
+      btns.forEach((b) => b.toggleAttribute('data-active', active[b.dataset.kind!] === b.dataset.value));
       items.forEach((item) => {
-        const tags = item.dataset.tags?.split(',') ?? [];
-        if (tags.includes(tag)) {
-          item.classList.remove('hidden');
-        } else {
-          item.classList.add('hidden');
-        }
+        const tagMatch = !active.tag || (item.dataset.tags?.split(',') ?? []).includes(active.tag);
+        const placeMatch = !active.place || item.dataset.place === active.place;
+        item.classList.toggle('hidden', !(tagMatch && placeMatch));
       });
     });
+  });
+
+  moreBtn?.addEventListener('click', () => {
+    const opening = moreBtn.textContent === '+ more';
+    document.querySelectorAll<HTMLButtonElement>('[data-more]').forEach((b) => {
+      b.hidden = !opening && b.dataset.value !== active.tag;
+    });
+    moreBtn.textContent = opening ? '− less' : '+ more';
   });
 
   // Lightbox
